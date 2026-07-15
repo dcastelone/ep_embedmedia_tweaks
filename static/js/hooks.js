@@ -53,15 +53,6 @@ exports.aceCreateDomLine = (hookName, args, cb) => {
 };
 
 
-const parseUrlParams = (url) => {
-  const res = {};
-  url.split('?')[1].split('&').map((item) => {
-    item = item.split('=');
-    res[item[0]] = item[1];
-  });
-  return res;
-};
-
 exports.sanitize = (inputHtml) => {
   // We only want to allow iframes with YouTube and Vimeo sources
   // First, check if the input contains script tags - if so, reject it immediately
@@ -124,51 +115,41 @@ exports.cleanEmbedCode = (orig) => {
   const value = $.trim(orig);
 
   if (value.indexOf('http://') === 0 || value.indexOf('https://') === 0) {
-    // Only allow specific domains
-    if (value.indexOf('youtube.com') !== -1) {
-      // Regular YouTube watch URLs ⇒ convert to privacy-enhanced embed
-      let videoId;
-      let extra = '';
-      try {
-        const params = value.split('?')[1] || '';
-        const paramArr = params.split('&').filter((p) => p && !p.startsWith('v='));
-        extra = paramArr.length ? `?${paramArr.join('&')}` : '';
-        videoId = parseUrlParams(value).v;
-      } catch (e) {
-        // Handle URLs without query parameters
-        const urlParts = value.split('/');
-        videoId = urlParts[urlParts.length - 1];
+    const isHost = (host, expected) => host === expected || host.endsWith(`.${expected}`);
+    const youtubeIframe = (videoId, params) => {
+      if (!/^[A-Za-z0-9_-]{1,64}$/.test(videoId || '')) return null;
+      const extra = params.toString();
+      return `<iframe width="560" height="315" src="https://www.youtube-nocookie.com/embed/${videoId}${extra ? `?${extra}` : ''}" title="YouTube video player" frameborder="0" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+    };
+
+    try {
+      const parsed = new URL(value);
+      const host = parsed.hostname.toLowerCase();
+      const params = new URLSearchParams(parsed.searchParams);
+      let videoId = '';
+
+      if (isHost(host, 'youtube.com')) {
+        videoId = params.get('v') || (/^\/embed\/([^/]+)$/.exec(parsed.pathname) || [])[1] || '';
+        params.delete('v');
+        res = youtubeIframe(videoId, params);
+      } else if (host === 'youtu.be') {
+        videoId = parsed.pathname.split('/').filter(Boolean)[0] || '';
+        res = youtubeIframe(videoId, params);
+      } else if (isHost(host, 'youtube-nocookie.com')) {
+        videoId = (/^\/embed\/([^/]+)$/.exec(parsed.pathname) || [])[1] || params.get('v') || '';
+        params.delete('v');
+        res = youtubeIframe(videoId, params);
+      } else if (isHost(host, 'vimeo.com')) {
+        const video = parsed.pathname.split('/').filter(Boolean).pop() || '';
+        if (/^\d+$/.test(video)) {
+          res = `<iframe src="https://player.vimeo.com/video/${video}?color=ffffff" width="420" height="236" frameborder="0" webkitAllowFullScreen mozallowfullscreen allowFullScreen></iframe>`;
+        }
       }
-      res = `<iframe width="560" height="315" src="https://www.youtube-nocookie.com/embed/${escape(videoId)}${extra}" title="YouTube video player" frameborder="0" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
-    } else if (value.indexOf('youtu.be') !== -1) {
-      // Short YouTube URLs
-      let videoIdPart = value.split('youtu.be/')[1];
-      let extra = '';
-      if (videoIdPart.includes('?')) {
-        const split = videoIdPart.split('?');
-        videoIdPart = split[0];
-        extra = `?${split[1]}`;
-      }
-      res = `<iframe width="560" height="315" src="https://www.youtube-nocookie.com/embed/${escape(videoIdPart)}${extra}" title="YouTube video player" frameborder="0" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
-    } else if (value.indexOf('youtube-nocookie.com') !== -1) {
-      // YouTube-nocookie URLs
-      let videoId;
-      let extra = '';
-      try {
-        const params = value.split('?')[1] || '';
-        const paramArr = params.split('&').filter((p) => p && !p.startsWith('v='));
-        extra = paramArr.length ? `?${paramArr.join('&')}` : '';
-        videoId = parseUrlParams(value).v;
-      } catch (e) {
-        const urlParts = value.split('/');
-        videoId = urlParts[urlParts.length - 1];
-      }
-      res = `<iframe width="560" height="315" src="https://www.youtube-nocookie.com/embed/${escape(videoId)}${extra}" title="YouTube video player" frameborder="0" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
-    } else if (value.indexOf('vimeo.com') !== -1) {
-      const video = escape(value.split('/').pop());
-      // eslint-disable-next-line max-len
-      res = `<iframe src="https://player.vimeo.com/video/${video}?color=ffffff" width="420" height="236" frameborder="0" webkitAllowFullScreen mozallowfullscreen allowFullScreen></iframe>`;
-    } else {
+    } catch (_) {
+      res = null;
+    }
+
+    if (!res) {
       // For other URLs, we won't automatically convert to iframe. User must provide iframe code.
       console.warn(`Direct URL embedding is only supported for YouTube and Vimeo. For other sites, please use their iframe embed code: ${orig}`);
     }
@@ -290,6 +271,3 @@ exports.collectContentPre = (hook, context) => {
     }
   }
 };
-
-// No special post-processing is required, but we export an empty function to fulfill the API.
-exports.collectContentPost = () => {};

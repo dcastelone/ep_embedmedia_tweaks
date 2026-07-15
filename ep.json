@@ -7,8 +7,7 @@
         "eejsBlock_scripts": "ep_embedmedia_tweaks/hooks:eejsBlock_scripts",
         "eejsBlock_styles": "ep_embedmedia_tweaks/hooks:eejsBlock_styles",
         "eejsBlock_body": "ep_embedmedia_tweaks/hooks:eejsBlock_body",
-        "collectContentPre": "ep_embedmedia_tweaks/static/js/hooks:collectContentPre",
-        "collectContentPost": "ep_embedmedia_tweaks/static/js/hooks:collectContentPost"
+        "collectContentPre": "ep_embedmedia_tweaks/static/js/hooks:collectContentPre"
       },
       "client_hooks": {
         "aceInitialized": "ep_embedmedia_tweaks/static/js/hooks:aceInitialized",

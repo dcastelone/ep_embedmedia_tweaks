@@ -29,6 +29,10 @@ Insert iframe embeds from the toolbar video icon.
 
 YouTube links are automatically redirected to the `youtube-nocookie.com` domain.
 
+## Export support
+
+This plugin does not register Etherpad export hooks. Embed attributes remain available to Etherpad's normal content collection, but special HTML/DOCX export rendering is currently outside this plugin's supported surface.
+
 ## Contributing
 
 ---
