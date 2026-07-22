@@ -28,7 +28,7 @@ exports.aceCreateDomLine = (hookName, args, cb) => {
       }
     }
     const cleanedCode = exports.cleanEmbedCode(unescape(value));
-    
+
     // Only process if we have valid cleaned code
     if (cleanedCode) {
       const media = `<span class='media'>${cleanedCode}</span>`;
@@ -40,11 +40,11 @@ exports.aceCreateDomLine = (hookName, args, cb) => {
         extraCloseTags: '</span></span>',
       }]);
     }
-    
+
     // Return a minimal placeholder (empty span) if the media is not supported
     return cb([{
       cls: clss.join(' '),
-      extraOpenTags: `<span class='embedMedia' contenteditable='false'><span class='character'>`,
+      extraOpenTags: '<span class=\'embedMedia\' contenteditable=\'false\'><span class=\'character\'>',
       extraCloseTags: '</span></span>',
     }]);
   }
@@ -63,10 +63,10 @@ exports.sanitize = (inputHtml) => {
 
   try {
     const $container = $('<div>').html(inputHtml);
-    
+
     // Remove any non-iframe elements completely
     $container.find(':not(iframe)').remove();
-    
+
     // Look for any remaining iframe elements
     const $iframe = $container.find('iframe').first();
 
@@ -77,7 +77,6 @@ exports.sanitize = (inputHtml) => {
         try {
           const urlObj = new URL(src, window.location.href);
           const protocol = urlObj.protocol.replace(':', '');
-          const host = urlObj.hostname.toLowerCase();
           const allowedSchemes = ['http', 'https'];
 
           // Validate scheme (HTTP or HTTPS). Any domain is accepted to support diverse providers.
@@ -102,7 +101,6 @@ exports.sanitize = (inputHtml) => {
     // If we get here, either there was no iframe or it had an invalid src
     console.warn('No valid iframe found in embed code');
     return '';
-    
   } catch (e) {
     console.warn('Error in embed sanitization:', e);
     return '';
@@ -160,13 +158,13 @@ exports.cleanEmbedCode = (orig) => {
       console.warn('Rejected embed code containing script tags');
       return null;
     }
-    
+
     // Check if this is an iframe embed
     if (!value.toLowerCase().includes('<iframe')) {
       console.warn('Rejected non-iframe embed code');
       return null;
     }
-    
+
     // Sanitize strictly to only allow YouTube and Vimeo iframes
     const sanitizedValue = $.trim(exports.sanitize(value));
     if (sanitizedValue !== '') {
@@ -185,7 +183,7 @@ exports.cleanEmbedCode = (orig) => {
 // Add aceInitialized hook to set up our custom editor functions
 exports.aceInitialized = (hookName, context) => {
   const editorInfo = context.editorInfo;
-  
+
   // Add a custom function to handle embedding media
   editorInfo.ace_embedMedia = (src) => {
     const rep = context.rep;
@@ -208,9 +206,9 @@ exports.aceInitialized = (hookName, context) => {
     const attrEnd = [selStart[0], selStart[1] + SPACE.length + WJ.length + NBSP.length];
 
     editorInfo.ace_performDocumentApplyAttributesToRange(
-      attrStart,
-      attrEnd,
-      [['embedMedia', escape(src)]]);
+        attrStart,
+        attrEnd,
+        [['embedMedia', escape(src)]]);
 
     // Move cursor after the trailing ZWSP so typing continues outside the embed span
     const finalCursorPos = [selStart[0], selStart[1] + textToInsert.length];
@@ -228,13 +226,13 @@ exports.postToolbarInit = (hookName, context) => {
   // Add handler for the embed media button click
   $('#doEmbedMedia').off('click').on('click', () => {
     const src = $('#embedMediaSrc').val();
-    
+
     // Hide any previous error
     $('#embedMediaError').hide();
-    
+
     // Check if media is supported before embedding
     const cleanedCode = exports.cleanEmbedCode(src);
-    
+
     if (cleanedCode) {
       $('#embedMediaModal').toggleClass('popup-show');
 
@@ -249,7 +247,7 @@ exports.postToolbarInit = (hookName, context) => {
       $('#embedMediaError').html('<strong>Invalid Embed Code</strong><br>Please paste a valid iframe embed code, or a direct link from YouTube/Vimeo.').show();
     }
   });
-  
+
   // Add handler for the cancel button
   $('#cancelEmbedMedia').off('click').on('click', () => {
     // Hide any error message when closing
@@ -261,7 +259,7 @@ exports.postToolbarInit = (hookName, context) => {
 // Hook to correctly translate DOM classes back into document attributes
 exports.collectContentPre = (hook, context) => {
   // Match either embedMedia:<value> or embedMedia-<value> class
-  const match = /(?:^| )embedMedia[:\-]([^ ]+)/.exec(context.cls || '');
+  const match = /(?:^| )embedMedia[:-]([^ ]+)/.exec(context.cls || '');
   if (match && match[1]) {
     const value = match[1];
     try {
