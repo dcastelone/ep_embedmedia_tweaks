@@ -4,14 +4,17 @@
   "version": "0.1.2",
   "packageManager": "pnpm@11.13.0+sha512.88d94724d8f2e6c186744a5584c6e59ecac869ec7ba15e9cb4cd628e8dc7066820b2481d8ee3b51ea8da323a7378068aa58c556a3720d32b7c20a051d088363a",
   "license": "Apache-2.0",
-  "author": "DCastelone",
+  "author": {
+    "name": "Daniel Castelone",
+    "url": "https://github.com/dcastelone"
+  },
   "contributors": [
     "RedHog (Egil Moeller) <egil.moller@freecode.no>",
     "johnyma22 (John McLear) <john@mclear.co.uk>"
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/dcastelone/ep_embedmedia_tweaks.git"
+    "url": "git+https://github.com/dcastelone/ep_embedmedia_tweaks.git"
   },
   "keywords": [
     "etherpad",
@@ -53,8 +56,19 @@
   "publishConfig": {
     "access": "public"
   },
-  "bugs": {
-    "url": "https://github.com/DCastelone/ep_embedmedia_tweaks/issues"
+  "files": [
+    "ep.json",
+    "hooks.js",
+    "locales/",
+    "static/",
+    "templates/",
+    "NOTICE.md"
+  ],
+  "peerDependencies": {
+    "ep_etherpad-lite": ">=3.3.2 <4"
   },
-  "homepage": "https://github.com/DCastelone/ep_embedmedia_tweaks#readme"
+  "bugs": {
+    "url": "https://github.com/dcastelone/ep_embedmedia_tweaks/issues"
+  },
+  "homepage": "https://github.com/dcastelone/ep_embedmedia_tweaks#readme"
 }

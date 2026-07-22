@@ -1,39 +1,48 @@
 # ep_embedmedia_tweaks
 
-Forked from etherpad plugin [ep_embedmedia](https://github.com/JohnMcLear/ep_embedmedia).
+Privacy and usability-focused media embeds for Etherpad. This package is a maintained fork of [`ep_embedmedia`](https://github.com/JohnMcLear/ep_embedmedia) with stricter input validation, privacy-enhanced YouTube handling, and updated editor integration.
 
-This version provides:
-* Altered HTML sanitization
-* Adjusted UI/UX for the Embed dialog and toolbar button.
-* Additional domain handling for YouTube links (change to YT no-cookie)
-* Implemented collectContentPre hook for style persistence on edited lines
+## Features
 
-Original code © 2020 John McLear and other contributors, licensed under the Apache-2.0 license.
-Modifications © 2025 Daniel Castelone, released under the same Apache-2.0 license. See `LICENSE.md` and `NOTICE.md` for full details.
+- Toolbar dialog for inserting media embeds
+- Direct URL support for YouTube and Vimeo
+- Automatic conversion of YouTube URLs to `youtube-nocookie.com`
+- Sanitized iframe input for other HTTP(S) providers
+- Sandboxed iframe output with scripts and unsupported markup removed
+- Persistent embed attributes during collaborative editing
 
-## Install
+## Installation
 
-```bash
-cd etherpad-lite
+From the Etherpad directory:
+
+```sh
 pnpm run plugins i ep_embedmedia_tweaks
 ```
 
-Or install via the admin menu
+Restart Etherpad after installation. This release supports Etherpad 3.3.2 and later 3.x releases on Node.js 20 or newer.
 
 ## Usage
 
-Insert iframe embeds from the toolbar video icon.
+Choose the video toolbar button and provide one of the following:
 
-• Direct URL paste is supported only for YouTube and Vimeo (converted to privacy-enhanced embeds).
-• For any other provider, paste the full `<iframe>` embed code – any HTTP/HTTPS domain is allowed and sanitized is attempted (scripts stripped, sandbox applied).
+- a YouTube URL;
+- a Vimeo URL; or
+- complete iframe markup from another HTTP(S) provider.
 
-YouTube links are automatically redirected to the `youtube-nocookie.com` domain.
+Direct URL conversion is intentionally limited to YouTube and Vimeo. Other providers must supply iframe markup, which is filtered through the plugin's allowlist-based sanitizer before insertion.
+
+Embedding third-party content still allows that provider to receive browser requests. Review permitted providers and their privacy policies for your deployment.
 
 ## Export support
 
-This plugin does not register Etherpad export hooks. Embed attributes remain available to Etherpad's normal content collection, but special HTML/DOCX export rendering is currently outside this plugin's supported surface.
+This plugin does not register Etherpad export hooks. Embed attributes remain available to normal content collection, but specialized HTML or document-export rendering is outside the supported surface.
 
-## Contributing
+## Development
 
----
-This project contains code derived from Google Caja's HTML sanitizer (Apache-2.0).
+```sh
+pnpm install --frozen-lockfile
+pnpm test
+pnpm lint
+```
+
+This project contains code derived from `ep_embedmedia` and Google Caja's HTML sanitizer. Original and modified code is licensed under the Apache License 2.0; see `LICENSE.md` and `NOTICE.md`.
